@@ -1,85 +1,212 @@
 <script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { selectedStandard, standards } from '$lib/relatives.js';
+  import { getAqiColor, getAqiGradientStops } from '$lib/aqiColor.js';
+
+  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
+
   let { data } = $props();
 
-  // deefine the chart to display all data
+  let figureElement = $state(null);
+  let scrollContainerElement = $state(null);
+  let chartSvgElement = $state(null);
+  let linePathElement = $state(null);
+
+  // Chart dimensions and layout settings
   const chartHeight = 200;
   const pointSpacing = 80;
-  const paddingX = 20;
-  const paddingY = 20;
+  const horizontalPadding = 20;
+  const verticalPadding = 20;
   const maxYValue = 100;
-  const yLabels = [60, 50, 40, 30, 20, 10, 0];
+  const yAxisLabels = [60, 50, 40, 30, 20, 10, 0];
 
-  // extract and filter the data 
+  // Sort measurements newest-first for the summary and history table
   const measurements = $derived(
     (data.measurements || [])
-      .filter((m) => m.value !== null && m.value !== '' && Number.isFinite(Number(m.value)))
+      .filter((item) => item.value !== null && item.value !== '' && Number.isFinite(Number(item.value)))
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
   );
 
   const latestMeasurement = $derived(measurements[0]);
 
-  // newest to oldest on the graph
-  const graphData = $derived([...measurements.reverse()]);
+  // Reverse so the line graph runs chronologically from left to right
+  const graphData = $derived([...measurements].reverse());
 
-  // helper function for svg cooirdinats
-  function getX(index) {
-    return paddingX + index * pointSpacing;
-  }
-
-  function getY(value) {
-    const usableHeight = chartHeight - paddingY * 2;
-    const normalizedY = (Number(value) / maxYValue) * usableHeight;
-    return chartHeight - paddingY - normalizedY;
-  }
-
-  // get the smooth lines for the svg
-  function generateCurve(points) {
-    if (points.length === 0) return '';
-
-    let path = `M ${getX(0)},${getY(points[0].value)}`;
-
-    for (let i = 1; i < points.length; i++) {
-      const prevX = getX(i - 1);
-      const prevY = getY(points[i - 1].value);
-      const currentX = getX(i);
-      const currentY = getY(points[i].value);
-
-      const midX = prevX + (currentX - prevX) / 2;
-      path += ` C ${midX},${prevY} ${midX},${currentY} ${currentX},${currentY}`;
-    }
-
-    return path;
-  }
-
-  // chart updates when there is a new dot / data point added
-  const width = $derived(
-    Math.max(500, paddingX * 2 + Math.max(0, graphData.length - 1) * pointSpacing)
+  const chartWidth = $derived(
+    Math.max(500, horizontalPadding * 2 + Math.max(0, graphData.length - 1) * pointSpacing)
   );
 
-  const linePath = $derived(generateCurve(graphData));
+  const gradientTopValue = $derived.by(() => {
+    const active = standards[$selectedStandard] || standards.EU;
+    return Math.max(maxYValue, active[2] * 1.5);
+  });
 
-  // helper function for the date
-  function formatDate(dateStr) {
-    const [year, month] = dateStr.slice(0, 7).split('-').map(Number);
+  const lineGradientStops = $derived(
+    getAqiGradientStops($selectedStandard, gradientTopValue, 24)
+  );
+
+  const linePath = $derived(buildSmoothCurvePath(graphData));
+
+  function getPointX(index) {
+    return horizontalPadding + index * pointSpacing;
+  }
+
+  function getPointY(value) {
+    const drawableHeight = chartHeight - verticalPadding * 2;
+    const normalizedRatio = Number(value) / maxYValue;
+    return chartHeight - verticalPadding - normalizedRatio * drawableHeight;
+  }
+
+  function buildSmoothCurvePath(points) {
+    if (points.length === 0) return '';
+
+    let pathData = `M ${getPointX(0)},${getPointY(points[0].value)}`;
+
+    for (let index = 1; index < points.length; index++) {
+      const previousX = getPointX(index - 1);
+      const previousY = getPointY(points[index - 1].value);
+      const currentX = getPointX(index);
+      const currentY = getPointY(points[index].value);
+      const midpointX = previousX + (currentX - previousX) / 2;
+
+      pathData += ` C ${midpointX},${previousY} ${midpointX},${currentY} ${currentX},${currentY}`;
+    }
+
+    return pathData;
+  }
+
+  function formatFullMonthYear(dateString) {
+    const [year, month] = dateString.slice(0, 7).split('-').map(Number);
     return new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(
       new Date(year, month - 1)
     );
   }
 
-  function formatGraphDate(dateStr) {
-    return new Intl.DateTimeFormat('en', { month: 'short', year: '2-digit' }).format(
-      new Date(dateStr)
-    );
+  function formatShortMonthYear(dateString) {
+    const [year, month, day] = dateString.slice(0, 10).split('-').map(Number);
+    const parsedDate =
+      year && month ? new Date(year, month - 1, day || 1) : new Date(dateString);
+
+    return new Intl.DateTimeFormat('en', { month: 'short', year: '2-digit' }).format(parsedDate);
   }
 
-  function getLevelText(value) {
-    const num = Number(value);
-    if (!Number.isFinite(num)) return '-';
-    if (num < 21) return 'Good';
-    if (num < 42) return 'Medium';
-    if (num < 65) return 'High';
-    return 'hazardous';
+  function getAirQualityLevel(value) {
+    const numericValue = Number(value);
+    if (!Number.isFinite(numericValue)) return '-';
+    if (numericValue < 21) return 'Good';
+    if (numericValue < 42) return 'Medium';
+    if (numericValue < 65) return 'High';
+    return 'Hazardous';
   }
+
+  $effect(() => {
+    const pointCount = graphData.length;
+    const currentPath = linePath;
+
+    if (!figureElement || !scrollContainerElement || !chartSvgElement || !linePathElement || pointCount < 2 || !currentPath) {
+      return;
+    }
+
+    const animationContext = gsap.context(() => {
+      const pointElements = gsap.utils.toArray('.graph-point', chartSvgElement);
+      const containerWidth = scrollContainerElement.clientWidth;
+      const totalWidth = chartWidth;
+      const hasHorizontalOverflow = totalWidth > containerWidth;
+
+      if (!hasHorizontalOverflow) {
+        gsap.set(linePathElement, { drawSVG: '0%' });
+        gsap.set(pointElements, { scale: 0, opacity: 0, transformOrigin: 'center center' });
+
+        gsap.to(linePathElement, {
+          drawSVG: '100%',
+          duration: 1.1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: figureElement,
+            start: 'top 85%',
+            once: true
+          }
+        });
+
+        gsap.to(pointElements, {
+          scale: 1,
+          opacity: 1,
+          duration: 0.25,
+          stagger: 0.9 / Math.max(1, pointElements.length - 1),
+          ease: 'back.out(2)',
+          scrollTrigger: {
+            trigger: figureElement,
+            start: 'top 85%',
+            once: true
+          }
+        });
+
+        return;
+      }
+
+      const initialVisibleRatio = Math.min(
+        1,
+        Math.max(0.15, (containerWidth - horizontalPadding) / (totalWidth - horizontalPadding * 2))
+      );
+      const initialDrawPercentage = `${Math.round(initialVisibleRatio * 100)}%`;
+
+      pointElements.forEach((dotElement, index) => {
+        const pointX = getPointX(index);
+        const isInitiallyVisible = pointX <= containerWidth;
+
+        gsap.set(dotElement, {
+          scale: isInitiallyVisible ? 1 : 0,
+          opacity: isInitiallyVisible ? 1 : 0,
+          transformOrigin: 'center center'
+        });
+      });
+
+      gsap.set(linePathElement, { drawSVG: `0% ${initialDrawPercentage}` });
+
+      const horizontalScrollTimeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: chartSvgElement,
+          scroller: scrollContainerElement,
+          horizontal: true,
+          start: 'left left',
+          end: 'right right',
+          scrub: 0.35,
+          invalidateOnRefresh: true
+        }
+      });
+
+      horizontalScrollTimeline.to(linePathElement, {
+        drawSVG: '0% 100%',
+        duration: 1
+      });
+
+      pointElements.forEach((dotElement, index) => {
+        const pointX = getPointX(index);
+        if (pointX <= containerWidth) return;
+
+        const scrollProgressAtPoint = Math.min(
+          1,
+          Math.max(0, (pointX - containerWidth) / (totalWidth - containerWidth))
+        );
+
+        horizontalScrollTimeline.to(
+          dotElement,
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.08,
+            ease: 'back.out(2)'
+          },
+          Math.max(0, scrollProgressAtPoint - 0.05)
+        );
+      });
+    }, figureElement);
+
+    return () => animationContext.revert();
+  });
 </script>
 
 <svelte:head>
@@ -102,7 +229,7 @@
     <section class="heading">
       <div>
         <p>Measured month</p>
-        <p>{formatDate(latestMeasurement.date)}</p>
+        <p>{formatFullMonthYear(latestMeasurement.date)}</p>
       </div>
       <div>
         <p>Frequency</p>
@@ -111,20 +238,51 @@
     </section>
 
     {#if graphData.length > 1}
-      <figure>
+      <figure bind:this={figureElement}>
         <figcaption>
-          {#each yLabels as tick}
+          {#each yAxisLabels as tick}
             <span class="y-label">{tick}</span>
           {/each}
         </figcaption>
 
-        <div class="graph-scroll-container">
-          <svg {width} height={chartHeight + 20} viewBox="0 0 {width} {chartHeight + 20}" class="line-graph">
-            <path d={linePath} class="graph-line" />
-            {#each graphData as measurement, i}
-              <circle cx={getX(i)} cy={getY(measurement.value)} r="4" class="graph-point" />
-              <text x={getX(i)} y={chartHeight + 15} class="axis-label x-axis" text-anchor="middle">
-                {formatGraphDate(measurement.date)}
+        <div class="graph-scroll-container" bind:this={scrollContainerElement}>
+          <svg
+            bind:this={chartSvgElement}
+            width={chartWidth}
+            height={chartHeight + 20}
+            viewBox="0 0 {chartWidth} {chartHeight + 20}"
+            class="line-graph"
+          >
+            <defs>
+              <linearGradient id="aqi-line-gradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                {#each lineGradientStops as stop}
+                  <stop offset={stop.offset} stop-color={stop.color} />
+                {/each}
+              </linearGradient>
+            </defs>
+
+            <path
+              bind:this={linePathElement}
+              d={linePath}
+              class="graph-line"
+              stroke="url(#aqi-line-gradient)"
+            />
+            {#each graphData as measurement, index}
+              {@const dotColor = getAqiColor(measurement.value, $selectedStandard)}
+              <circle
+                cx={getPointX(index)}
+                cy={getPointY(measurement.value)}
+                r="4"
+                fill={dotColor || 'var(--primary)'}
+                class="graph-point"
+              />
+              <text
+                x={getPointX(index)}
+                y={chartHeight + 15}
+                class="axis-label x-axis"
+                text-anchor="middle"
+              >
+                {formatShortMonthYear(measurement.date)}
               </text>
             {/each}
           </svg>
@@ -144,9 +302,9 @@
         <tbody>
           {#each measurements as measurement (measurement.id)}
             <tr>
-              <td>{formatDate(measurement.date)}</td>
+              <td>{formatFullMonthYear(measurement.date)}</td>
               <td>{Number(measurement.value).toFixed(2)}</td>
-              <td>{getLevelText(measurement.value)}</td>
+              <td>{getAirQualityLevel(measurement.value)}</td>
             </tr>
           {/each}
         </tbody>
@@ -261,14 +419,12 @@
 
           .graph-line {
             fill: none;
-            stroke: var(--primary);
             stroke-width: 3;
             stroke-linecap: round;
             stroke-linejoin: round;
           }
 
           .graph-point {
-            fill: var(--primary);
             stroke: var(--background-primary);
             stroke-width: 2;
           }
