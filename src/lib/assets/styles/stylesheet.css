@@ -81,6 +81,14 @@
   --alert-background: hsl(0 100% 10%);
 }
 
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
 body {
   display: flex;
   flex-direction: column;

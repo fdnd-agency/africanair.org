@@ -5,54 +5,59 @@
 
   gsap.registerPlugin(MorphSVGPlugin);
 
-  let btn;
-  let sunCircle;
-  let sunRays;
-  let moonPath;
-  let isDark = false;
-
   onMount(() => {
-    // 1. Convert <circle> to a morphable <path> and capture the new element
-    const [mainPath] = MorphSVGPlugin.convertToPath(sunCircle);
+    const html = document.documentElement;
 
-    // 2. Match initial OS theme without animating
-    isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    MorphSVGPlugin.convertToPath(".sun-circle");
 
-    if (!isDark) {
-      gsap.set(mainPath, { morphSVG: moonPath });
-      gsap.set(sunRays, { scale: 0, opacity: 0, svgOrigin: "12 12" });
+    if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+      html.classList.add("light");
+
+      gsap.set(".sun-circle", { morphSVG: ".moon-icon" });
+      gsap.set(".sun-rays", { opacity: 0 });
+    } else {
+      html.classList.add("dark");
     }
 
-    // 3. Toggle on click
-    const toggle = () => {
-      isDark = !isDark;
-      document.documentElement.dataset.theme = isDark ? "dark" : "light";
-
-      gsap.to(mainPath, {
-        duration: 0.4,
-        morphSVG: isDark ? mainPath : moonPath,
-        ease: "power2.inOut"
-      });
-
-      gsap.to(sunRays, {
-        duration: 0.3,
-        scale: isDark ? 1 : 0,
-        opacity: isDark ? 1 : 0,
-        svgOrigin: "12 12"
-      });
-    };
-
-    btn.addEventListener("click", toggle);
-    return () => btn.removeEventListener("click", toggle);
+    html.classList.add("gsap-ready");
   });
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isLight = html.classList.toggle("light");
+    html.classList.toggle("dark");
+
+    let circleDuration = 0.5;
+    let raysDuration = 0.25;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      circleDuration = 0;
+      raysDuration = 0;
+    }
+
+     if (isLight) {
+      gsap.to(".sun-circle", {duration: circleDuration, morphSVG: ".moon-icon"});
+      gsap.to(".sun-rays",  {duration: raysDuration, opacity: 0});
+    } else {
+      gsap.to(".sun-circle", {duration: circleDuration, morphSVG: ".sun-circle"});
+      gsap.to(".sun-rays", {duration: raysDuration, opacity: 1});
+    }
+  }
 </script>
 
-<button bind:this={btn}>
-  <svg viewBox="0 0 24 24">
-    <circle bind:this={sunCircle} cx="12" cy="12" r="4"></circle>
-
-    <g bind:this={sunRays}>
+<button title="Toggle colour theme" id="theme-switch" onclick={toggleTheme}>
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <circle class="sun-circle" cx="12" cy="12" r="4"></circle>
+    <g class="sun-rays">
       <path d="M12 2v2"></path>
       <path d="M12 20v2"></path>
       <path d="m4.93 4.93 1.41 1.41"></path>
@@ -63,54 +68,58 @@
       <path d="m19.07 4.93-1.41 1.41"></path>
     </g>
 
-    <path bind:this={moonPath} d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" style="display: none"></path>
+    <path class="moon-icon" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
   </svg>
   <span>Theme</span>
 </button>
 
 <style>
   button {
+    display: none;
     border: none;
-    font: inherit;
-    color: inherit;
+    margin-left: auto;
     cursor: pointer;
-    background-color: var(--background-primary);
-    border-radius: var(--border-radius-s);
-    padding: var(--spacing-2xs);
-    transition: background-color 0.15s ease-out;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    &:hover {
-      background-color: var(--text-primary);
-
-      svg,
-      span {
-        stroke: var(--text-inverse);
-        color: var(--text-inverse);
-      }
-    }
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background: none;
+    color: inherit;
+    justify-items: center;
+    gap: var(--spacing-2xs);
 
     svg {
-      transition: color 0.15s ease-out;
+      display: block;
+    }
 
-      width: 1.5rem;
-      height: 1.5rem;
+    span {
+      font-size: var(--font-size-s);
+    }
 
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    &:hover {
+      background-color: var(--background-primary-inverse);
+      color: var(--text-inverse)
     }
   }
 
-  :global(html[data-theme="light"]) {
-    color-scheme: light;
+  .moon-icon {
+    opacity: 0;
   }
 
-  :global(html[data-theme="dark"]) {
-    color-scheme: dark;
+  @media (prefers-color-scheme: light) {
+    :global(html:not(.gsap-ready)) {
+      .sun-circle,
+      .sun-rays {
+        opacity: 0;
+      }
+
+      .moon-icon {
+        opacity: 1;
+      }
+    }
+  }
+
+  @supports (color-scheme: dark light) {
+    button {
+      display: grid;
+    }
   }
 </style>
