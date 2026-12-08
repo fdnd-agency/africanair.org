@@ -1,10 +1,10 @@
 <script>
-  import ApiDocumentationCard from "$lib/components/molecules/ApiDocumentationCard.svelte";
-  import DisclaimerCard from "$lib/components/molecules/DisclaimerCard.svelte";
-  import DataCard from "$lib/components/molecules/DataCard.svelte";
-  import DownloadCard from "$lib/components/molecules/DownloadCard.svelte";
+  import ApiDocumentationCard from "$lib/components/molecules/ApiDocumentationCard.svelte"
+  import DisclaimerCard from "$lib/components/molecules/DisclaimerCard.svelte"
+  import DataCard from "$lib/components/molecules/DataCard.svelte"
+  import DownloadCard from "$lib/components/molecules/DownloadCard.svelte"
 
-  let { data } = $props();
+  let { data } = $props()
 </script>
 
 <main>
@@ -31,7 +31,6 @@
     flex-direction: column;
     gap: var(--spacing-m);
     padding-inline: var(--spacing-m);
-    /* max-width: 80%; */
 
     h1 {
       border-radius: var(--border-radius-m);

@@ -5,7 +5,7 @@
 
 <main>
   <section>
-    <img src={lock} alt="Lock" />
+    <img src={lock} alt="Lock">
 
     <h1>Login</h1>
 
@@ -48,7 +48,7 @@
 
       img {
         width: 2.25rem;
-        height: 2.25rem;
+        height: auto;
         padding: var(--spacing-xs);
         border: 1px solid var(--primary);
         border-radius: var(--border-radius-l);
