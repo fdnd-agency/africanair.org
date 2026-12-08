@@ -1,4 +1,6 @@
-<scrit> </scrit>
+<script>
+    
+</script>
 
 <main>
   <section>
@@ -20,7 +22,7 @@
     <button>Send verification code</button>
 
     <p>You'll receive a 6-digit code by email within a few seconds.</p>
-    
+
   </section>
 </main>
 
