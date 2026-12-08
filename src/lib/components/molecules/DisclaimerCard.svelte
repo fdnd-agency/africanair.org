@@ -28,6 +28,7 @@
     /* max-width: 22rem; */
     border: 2px solid var(--border-color);
     border-radius: var(--border-radius-m);
+    align-content: start;
 
     img {
       width: 2rem;

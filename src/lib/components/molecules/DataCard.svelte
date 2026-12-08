@@ -1,10 +1,9 @@
 <script>
   import Document from "$lib/assets/images/Document.svg"
-  import Button from "$lib/components/atoms/Button.svelte"
 </script>
 
 <section>
-  <img src={Document} alt="Document svg">
+  <img src={Document} alt="Document svg" />
 
   <h2>Data & API</h2>
 
@@ -13,13 +12,14 @@
     analysis and integration.
   </p>
 
-  <Button>Request API</Button>
+  <button>Request API</button>
 </section>
 
 <style>
   section {
     display: grid;
     grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     align-items: center;
     column-gap: var(--spacing-m);
     row-gap: var(--spacing-s);
@@ -43,10 +43,22 @@
       text-wrap: balance;
     }
 
-    /* Because the button is a component */
-    > :global(:last-child) {
-      grid-column: 1 / -1;
-      /* padding-top: var(--spacing-s); */
+    button {
+      padding: var(--spacing-xs);
+      width: 100%;
+      border: none;
+      border-radius: var(--border-radius-m);
+      max-width: 15rem;
+      margin: 0 auto;
+      color: var(--text-primary);
+      font-weight: bold;
+      cursor: pointer;
+      background-color: var(--primary);
+      grid-column: 1 / 3;
+
+      /* &:hover {
+        background-color: hsl(205 100% 20%);
+      } */
     }
   }
 </style>

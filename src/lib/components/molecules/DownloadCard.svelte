@@ -1,8 +1,7 @@
 <script>
-  import Cloud from "$lib/assets/images/Cloud.svg"
-  import Button from "$lib/components/atoms/Button.svelte"
+  import Cloud from "$lib/assets/images/Cloud.svg";
 
-  let { downloads } = $props()
+  let { downloads } = $props();
 </script>
 
 <section>
@@ -13,9 +12,11 @@
   <p>Downloads always return the full dataset and do not accept filters.</p>
 
   <ul>
-    {#each downloads as d}
-      <Button href={d.href} download>Download {d.format}</Button>
-    {/each}
+    <li>
+      <button>JSON</button>
+      <button>CSV</button>
+      <button>XLSX</button>
+    </li>
   </ul>
 </section>
 
@@ -23,6 +24,7 @@
   section {
     display: grid;
     grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     column-gap: var(--spacing-m);
     row-gap: var(--spacing-m);
     align-items: center;
@@ -38,6 +40,10 @@
       height: auto;
     }
 
+    h2 {
+      font-size: var(--font-size-m);
+    }
+
     p {
       grid-column: 2;
       text-wrap: balance;
@@ -49,8 +55,29 @@
       flex-direction: column;
       gap: var(--spacing-s);
 
-      @media (width > 768px) {
-        flex-direction: row;
+      li {
+        display: grid;
+        list-style: none;
+        gap: var(--spacing-s);
+
+        button {
+          padding: var(--spacing-xs);
+          width: 100%;
+          border: none;
+          border-radius: var(--border-radius-m);
+          max-width: 15rem;
+          margin: 0 auto;
+          font-weight: bold;
+          cursor: pointer;
+
+          &:first-of-type {
+            background-color: var(--primary);
+          }
+        }
+
+        @media (width > 768px) {
+          grid-template-columns: 1fr 1fr 1fr;
+        }
       }
     }
   }

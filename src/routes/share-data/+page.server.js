@@ -126,11 +126,11 @@ const documentation = [
 ]
 
 export function load({ params }) {
-  const downloads = [
-    { format: "JSON", href: `/${params.city}/downloads/data.json` },
-    { format: "CSV", href: `/${params.city}/downloads/data.csv` },
-    { format: "XLSX", href: `/${params.city}/downloads/data.xlsx` },
-  ];
+  // const downloads = [
+  //   { format: "JSON", href: `/${params.city}/downloads/data.json` },
+  //   { format: "CSV", href: `/${params.city}/downloads/data.csv` },
+  //   { format: "XLSX", href: `/${params.city}/downloads/data.xlsx` },
+  // ]
 
-  return { documentation, downloads };
+  return { documentation }
 }
