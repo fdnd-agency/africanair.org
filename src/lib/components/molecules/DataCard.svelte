@@ -12,7 +12,7 @@
     analysis and integration.
   </p>
 
-  <button>Request API</button>
+  <a href="/share-data/request-api">Request API</a>
 </section>
 
 <style>
@@ -27,7 +27,6 @@
     background-color: var(--background-secondary);
     border: 2px solid var(--border-color);
     border-radius: var(--border-radius-m);
-    /* max-width: 30rem; */
 
     img {
       width: 2rem;
@@ -43,7 +42,7 @@
       text-wrap: balance;
     }
 
-    button {
+    a {
       padding: var(--spacing-xs);
       width: 100%;
       border: none;
@@ -55,10 +54,8 @@
       cursor: pointer;
       background-color: var(--primary);
       grid-column: 1 / 3;
-
-      /* &:hover {
-        background-color: hsl(205 100% 20%);
-      } */
+      text-align: center;
+      font-size: var(--font-size-sm);
     }
   }
 </style>
