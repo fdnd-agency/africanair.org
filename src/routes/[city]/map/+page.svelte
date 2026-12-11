@@ -121,9 +121,9 @@
 
         gsap.set(tooltip, {
           autoAlpha: 0,
-          x: -10,
+          x: 10,
           scale: 0.97,
-          transformOrigin: "left center",
+          transformOrigin: "right center",
         });
 
         let hideTimer = null;
@@ -137,7 +137,8 @@
 
         const openFlow = () => {
           cancelHide();
-          wrapper.style.zIndex = "9999";
+          wrapper.style.zIndex = "10000";
+          group.style.zIndex = "10000";
           gsap.killTweensOf(tooltip);
           gsap.to(tooltip, {
             autoAlpha: 1,
@@ -159,12 +160,13 @@
             gsap.killTweensOf(tooltip);
             gsap.to(tooltip, {
               autoAlpha: 0,
-              x: -8,
+              x: 8,
               scale: 0.97,
               duration: 0.24,
               ease: "sine.inOut",
               onComplete: () => {
                 wrapper.style.zIndex = "";
+                group.style.zIndex = "";
               },
             });
             gsap.to(markerLink, {
@@ -366,9 +368,9 @@
 
   :global(.marker-tooltip) {
     position: fixed;
-    position-area: inline-end;
+    position-area: inline-start;
     position-try-fallbacks: flip-inline, flip-block;
-    margin-inline-start: var(--spacing-s);
+    margin-inline-end: var(--spacing-s);
     padding: var(--spacing-xs) var(--spacing-s);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-s);
@@ -378,7 +380,7 @@
     box-shadow: 0 8px 24px var(--border-color);
     white-space: nowrap;
     cursor: pointer;
-    z-index: 9999;
+    z-index: 10000;
   }
 
   :global(.marker-tooltip strong),
@@ -388,11 +390,11 @@
 
   :global(.marker-tooltip strong) {
     font-weight: 600;
-    font-size: var(--font-size-s);
+    font-size: var(--font-size-xs);
   }
 
   :global(.marker-tooltip span) {
-    font-size: var(--font-size-s);
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
   }
 
