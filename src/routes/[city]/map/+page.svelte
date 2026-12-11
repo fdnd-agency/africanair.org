@@ -1,8 +1,7 @@
 <script>
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
   import { browser } from "$app/environment";
   import "maplibre-gl/dist/maplibre-gl.css";
-  import gsap from "gsap";
   import Viewtoggle from "$lib/components/molecules/Viewtoggle.svelte";
   import * as maplibregl from "maplibre-gl";
   import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -27,7 +26,6 @@
   let mapContainer = $state(null);
   let map = $state(null);
   let activeMarkers = [];
-  let markerGsapCtx = null;
 
   const lightStyle = "/positron.json";
   const darkStyle = "/dark_matter.json";
@@ -55,10 +53,6 @@
   );
 
   function clearMarkerLayer() {
-    if (markerGsapCtx) {
-      markerGsapCtx.revert();
-      markerGsapCtx = null;
-    }
     activeMarkers.forEach((marker) => marker.remove());
     activeMarkers = [];
   }
@@ -70,132 +64,63 @@
 
     const MarkerConstructor = ModMaplibre?.Marker || maplibregl.Marker;
 
-    markerGsapCtx = gsap.context(() => {
-      points.forEach((point, index) => {
-        const lng = Number(point.longitude);
-        const lat = Number(point.latitude);
-        const measurement = latestMeasurement(point.measurements);
-        const measurementValue = measurement ? Number(measurement.value) : null;
-        const locationName = point.location || point.code || "Sampling point";
-        const slug = slugify(locationName);
-        const status = statusChecker(measurementValue);
-        const formattedValue = measurement
-          ? measurementValue.toFixed(1)
-          : "No data";
-        const anchorName = `--point-${index}`;
+    points.forEach((point, index) => {
+      const lng = Number(point.longitude);
+      const lat = Number(point.latitude);
+      const measurement = latestMeasurement(point.measurements);
+      const measurementValue = measurement ? Number(measurement.value) : null;
+      const locationName = point.location || point.code || "Sampling point";
+      const slug = slugify(locationName);
+      const status = statusChecker(measurementValue);
+      const formattedValue = measurement
+        ? measurementValue.toFixed(1)
+        : "No data";
+      const anchorName = `--point-${index}`;
 
-        const wrapper = document.createElement("div");
-        wrapper.className = "map-marker-wrapper";
+      const wrapper = document.createElement("div");
+      wrapper.className = "map-marker-wrapper";
 
-        const group = document.createElement("div");
-        group.className = "marker-group";
+      const group = document.createElement("div");
+      group.className = "marker-group";
 
-        const markerLink = document.createElement("a");
-        markerLink.className = "map-point-marker";
-        markerLink.href = `/${data.city?.slug}/detail/${slug}`;
-        markerLink.setAttribute("data-status", status);
-        markerLink.style.anchorName = anchorName;
+      const markerLink = document.createElement("a");
+      markerLink.className = "map-point-marker";
+      markerLink.href = `/${data.city?.slug}/detail/${slug}`;
+      markerLink.setAttribute("data-status", status);
+      markerLink.style.anchorName = anchorName;
 
-        const dynamicColor = getAqiColor(measurementValue);
-        if (dynamicColor) {
-          markerLink.style.backgroundColor = dynamicColor;
-          markerLink.style.boxShadow = `0 1px 5px ${dynamicColor}`;
-        }
+      const dynamicColor = getAqiColor(measurementValue);
+      if (dynamicColor) {
+        markerLink.style.backgroundColor = dynamicColor;
+        markerLink.style.boxShadow = `0 1px 5px ${dynamicColor}`;
+      }
 
-        const tooltip = document.createElement("a");
-        tooltip.className = "marker-tooltip";
-        tooltip.href = `/${data.city?.slug}/detail/${slug}`;
-        tooltip.style.positionAnchor = anchorName;
-        tooltip.innerHTML = `
-          <strong>${locationName}</strong>
-          <span>${formattedValue}</span>
-        `;
+      const tooltip = document.createElement("a");
+      tooltip.className = "marker-tooltip";
+      tooltip.href = `/${data.city?.slug}/detail/${slug}`;
+      tooltip.style.positionAnchor = anchorName;
+      tooltip.innerHTML = `
+        <strong>${locationName}</strong>
+        <span>${formattedValue}</span>
+      `;
 
-        const srLabel = document.createElement("span");
-        srLabel.className = "sr-only";
-        srLabel.textContent = `${locationName}: ${formattedValue}`;
+      const srLabel = document.createElement("span");
+      srLabel.className = "sr-only";
+      srLabel.textContent = `${locationName}: ${formattedValue}`;
 
-        markerLink.appendChild(srLabel);
-        group.append(markerLink, tooltip);
-        wrapper.appendChild(group);
+      markerLink.appendChild(srLabel);
+      group.append(markerLink, tooltip);
+      wrapper.appendChild(group);
 
-        gsap.set(tooltip, {
-          autoAlpha: 0,
-          x: 10,
-          scale: 0.97,
-          transformOrigin: "right center",
-        });
+      const marker = new MarkerConstructor({
+        element: wrapper,
+        anchor: "center",
+      })
+        .setLngLat([lng, lat])
+        .addTo(map);
 
-        let hideTimer = null;
-
-        const cancelHide = () => {
-          if (hideTimer) {
-            clearTimeout(hideTimer);
-            hideTimer = null;
-          }
-        };
-
-        const openFlow = () => {
-          cancelHide();
-          wrapper.style.zIndex = "10000";
-          group.style.zIndex = "10000";
-          gsap.killTweensOf(tooltip);
-          gsap.to(tooltip, {
-            autoAlpha: 1,
-            x: 0,
-            scale: 1,
-            duration: 0.36,
-            ease: "sine.out",
-          });
-          gsap.to(markerLink, {
-            scale: 1.15,
-            duration: 0.28,
-            ease: "sine.out",
-          });
-        };
-
-        const scheduleHide = () => {
-          cancelHide();
-          hideTimer = setTimeout(() => {
-            gsap.killTweensOf(tooltip);
-            gsap.to(tooltip, {
-              autoAlpha: 0,
-              x: 8,
-              scale: 0.97,
-              duration: 0.24,
-              ease: "sine.inOut",
-              onComplete: () => {
-                wrapper.style.zIndex = "";
-                group.style.zIndex = "";
-              },
-            });
-            gsap.to(markerLink, {
-              scale: 1,
-              duration: 0.24,
-              ease: "sine.inOut",
-            });
-          }, 140);
-        };
-
-        group.addEventListener("mouseenter", openFlow);
-        group.addEventListener("mouseleave", scheduleHide);
-        group.addEventListener("focusin", openFlow);
-        group.addEventListener("focusout", (event) => {
-          if (!group.contains(event.relatedTarget)) {
-            scheduleHide();
-          }
-        });
-
-        const marker = new MarkerConstructor({
-          element: wrapper,
-          anchor: "center",
-        })
-          .setLngLat([lng, lat])
-          .addTo(map);
-
-        activeMarkers.push(marker);
-      });
-    }, mapContainer);
+      activeMarkers.push(marker);
+    });
   }
 
   onMount(async () => {
@@ -230,10 +155,10 @@
       map.resize();
       syncMarkers(ml);
     });
-  });
 
-  onDestroy(() => {
-    clearMarkerLayer();
+    return () => {
+      clearMarkerLayer();
+    };
   });
 
   $effect(() => {
@@ -358,11 +283,15 @@
     box-shadow: 0 1px 5px var(--status-empty);
     cursor: pointer;
     display: block;
-    transition: filter 0.2s ease;
+    transform: scale(1);
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.2s ease;
   }
 
   :global(.marker-group:hover .map-point-marker),
   :global(.marker-group:focus-within .map-point-marker) {
+    transform: scale(1.15);
     filter: brightness(1.15) drop-shadow(0 0 4px var(--border-color));
   }
 
@@ -381,6 +310,25 @@
     white-space: nowrap;
     cursor: pointer;
     z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(10px) scale(0.97);
+    transform-origin: right center;
+    transition:
+      opacity 0.24s cubic-bezier(0.37, 0, 0.63, 1),
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.24s;
+  }
+
+  :global(.marker-group:hover .marker-tooltip),
+  :global(.marker-group:focus-within .marker-tooltip) {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0) scale(1);
+    transition:
+      opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
   }
 
   :global(.marker-tooltip strong),
