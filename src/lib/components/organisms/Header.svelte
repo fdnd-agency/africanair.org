@@ -13,15 +13,15 @@
   import logoDarkPng from "$lib/assets/logoDark.png";
 
   const navLinks = [
-    { href: '/about-us', label: 'About us' },
-    { href: '/login', label: 'Login' },
-    { href: '/share-data', label: 'Share data' }
+    { href: "/about-us", label: "About us" },
+    { href: "/login", label: "Login" },
+    { href: "/share-data", label: "Share data" },
   ];
 
   let mobileNav;
   let menuButton;
   let closeButton;
-  
+
   onMount(() => {
     if ("popover" in HTMLElement.prototype) return;
 
@@ -47,10 +47,7 @@
 </script>
 
 <header>
-  <button
-    bind:this={menuButton}
-    popovertarget="mobilenav"
-  >
+  <button bind:this={menuButton} popovertarget="mobilenav">
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path
         d="M4 6H20M4 12H20M4 18H20"
@@ -82,10 +79,7 @@
   <nav bind:this={mobileNav} id="mobilenav" popover="auto" class="mobile">
     <header class="mobile-header">
       <h3>Africanair.org</h3>
-      <button
-        bind:this={closeButton}
-        popovertarget="mobilenav"
-      >
+      <button bind:this={closeButton} popovertarget="mobilenav">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
             fill-rule="evenodd"
@@ -109,7 +103,9 @@
 
   <nav class="desktop">
     {#each navLinks as link}
-      <a href={link.href} class:active={$page.url.pathname === link.href}>{link.label}</a>
+      <a href={link.href} class:active={$page.url.pathname === link.href}>
+        {link.label}
+      </a>
     {/each}
   </nav>
 </header>
@@ -196,26 +192,43 @@
       grid-column: 2;
       grid-row: 1;
       justify-self: start;
-      gap: 1.5rem;
+      /* gap: 1.5rem; */
+    }
+
+    &::before {
+      content: "";
+      position: fixed;
+      position-anchor: --link;
+      inset: anchor(inside);
+      background-color: var(--primary);
+      border-radius: var(--border-radius-m);
+      transition: inset 0.3s ease;
+      pointer-events: none;
+    }
+
+    &:not(:has(a:hover, a:focus-visible))::before {
+      display: none;
     }
 
     a {
       color: var(--text-primary);
       padding: 0.5rem 1rem;
       border-radius: var(--border-radius-m);
+      z-index: 1;
       transition:
         color 0.15s ease,
         background-color 0.15s ease,
         text-decoration 0.15s ease;
       &:hover {
-        background-color: var(--primary);
+        anchor-name: --link;
       }
-      
+
       &.active {
         background-color: var(--primary);
       }
       &:focus-visible {
         background-color: var(--primary);
+        anchor-name: --link;
       }
     }
   }
