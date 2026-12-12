@@ -4,7 +4,7 @@
 </script>
 
 <select
-  id="sort-select"
+  aria-label="Sort measurements"
   {value}
   onchange={(e) => onchange?.(e.currentTarget.value)}
 >
@@ -14,7 +14,7 @@
   <option value="name-desc">Name (Z-A)</option>
 </select>
 
-<svg viewBox="0 0 12 8">
+<svg viewBox="0 0 12 8" aria-hidden="true">
   <polygon points="0,0 12,0 6,8" />
 </svg>
 
@@ -33,6 +33,8 @@
     padding: var(--spacing-s) var(--spacing-3xl) var(--spacing-s)
       var(--spacing-l);
     text-align: center;
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
 
     @container (min-width: 300px) {
       grid-column: 2 / 3;
@@ -48,6 +50,8 @@
     align-self: center;
     margin-right: var(--spacing-l);
     pointer-events: none;
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
 
     @container (min-width: 300px) {
       grid-column: 2 / 3;
