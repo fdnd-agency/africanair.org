@@ -3,16 +3,56 @@
   import MeasurementListItem from "$lib/components/molecules/MeasurementListItem.svelte";
   import Viewtoggle from "$lib/components/molecules/Viewtoggle.svelte";
   import DatePicker from "$lib/components/molecules/DatePicker.svelte";
+  import SortDropdown from "$lib/components/atoms/SortDropdown.svelte";
 
   let { data } = $props();
 
   let searchQuery = $state(data.searchInput || "");
+  let sortBy = $state("highest");
 
-  let filteredPoints = $derived(
-    data.points.filter((point) =>
-      point.location?.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-  );
+  let sortedAndFilteredPoints = $derived.by(() => {
+    const filtered = data.points.filter((point) =>
+      point.location?.toLowerCase().includes(searchQuery.toLowerCase()),
+    );
+
+    return filtered.toSorted((a, b) => {
+      if (sortBy === "name-asc") {
+        return (a.location || "").localeCompare(b.location || "");
+      }
+
+      if (sortBy === "name-desc") {
+        return (b.location || "").localeCompare(a.location || "");
+      }
+
+      const rawA = a.measurements[0]?.value;
+      const rawB = b.measurements[0]?.value;
+
+      const isEmptyA = rawA === null || rawA === undefined;
+      const isEmptyB = rawB === null || rawB === undefined;
+
+      // Items zonder meting altijd onderaan houden
+      if (isEmptyA && isEmptyB) {
+        return 0;
+      }
+
+      if (isEmptyA) {
+        return 1;
+      }
+
+      if (isEmptyB) {
+        return -1;
+      }
+
+      const valueA = parseFloat(rawA);
+      const valueB = parseFloat(rawB);
+
+      if (sortBy === "lowest") {
+        return valueA - valueB;
+      }
+
+      return valueB - valueA;
+    });
+  });
 </script>
 
 <svelte:head>
@@ -22,13 +62,14 @@
 <main>
   <Viewtoggle />
   <div class="wrapper">
+    <SortDropdown value={sortBy} onchange={(newValue) => (sortBy = newValue)} />
     <SearchBar
       value={searchQuery}
       oninput={(newValue) => (searchQuery = newValue)}
     />
   </div>
   <section>
-    {#each filteredPoints as point}
+    {#each sortedAndFilteredPoints as point}
       <MeasurementListItem {point} />
     {/each}
   </section>
