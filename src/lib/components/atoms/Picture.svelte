@@ -80,6 +80,7 @@
 		display: flex;
 		align-items: center;
 	}
+	
 	img {
 		max-width: 100%;
 		height: auto;

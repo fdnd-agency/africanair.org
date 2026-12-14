@@ -1,8 +1,13 @@
 <script>
+  import Picture from "$lib/components/atoms/Picture.svelte";
   import Scale from "$lib/assets/icons/Scale.svelte";
   import Map from "$lib/assets/icons/Map.svelte";
   import Graph from "$lib/assets/icons/Graph.svelte";
   import ChevronRight from "$lib/assets/icons/ChevronRight.svelte"; 
+
+  import TubeAvif from "$lib/assets/tubephoto.avif";
+  import TubeWebp from "$lib/assets/tubephoto.webp";
+  import TubePng from "$lib/assets/tubephoto.png";
 
   let { data } = $props();
   let cities = data.cities;
@@ -10,12 +15,25 @@
 
 <main>
   <section>
-    <article>
-      <h2>What does this site show?</h2>
-      <p>This platform helps residents, researchers, and policymakers understand air quality through reliable street-level measurements and clear insights.</p>
+    <article class="what">
+      <div class="content">
+        <h2>What does this site show?</h2>
+        <p>This platform helps residents, researchers, and policymakers understand air quality through reliable street-level measurements and clear insights.</p>
+      </div>
+      <Picture
+        class="tubeguy"
+        avif={TubeAvif}
+        webp={TubeWebp}
+        png={TubePng}
+        alt="African guy installing a measurement tube"
+        width="230"
+        height="80"
+        loading="eager"
+        fetchpriority="high"
+      />
     </article>
 
-    <article>
+    <article class="how">
       <h2>How to use it</h2>
       <div>
         <ul class="icons">
@@ -67,7 +85,27 @@
     gap: var(--spacing-l, 2rem);
     margin: 0 auto;
     padding: var(--spacing-xl, 3rem);
-    max-width: 800px;
+    max-width: 1200px;
+
+    :global(Picture) {
+      display: none;
+
+      @media (min-width:1000px) {
+        display: flex;
+        grid-column: 2;
+        
+
+        :global(img) {
+          width: 100%;
+          max-width: 25rem;
+          height: 100%;
+          aspect-ratio: 1/1;
+          max-height: 25rem;
+          object-fit: cover;
+          border-radius: var(--border-radius-m);
+        }
+      }
+    }
 
     h2, h3 {
       font-weight: 600;
@@ -112,6 +150,41 @@
     border-radius: var(--border-radius-m, 8px);
     border: 2px solid var(--border-color, #e0e0e0);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+
+    @media (min-width: 1000px) {
+      &.what {
+        all: unset;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .content {
+          grid-column: 1;
+          display: flex;
+          flex-direction: column;
+          gap: var(--spacing-s, 0.75rem);
+          max-width: 34rem;
+
+          h2 {
+            font-size: var(--font-size-xl);
+          }
+
+          p {
+            font-size: var(--font-size-m)
+          }
+        }
+
+        :global(.tubeguy) {
+          grid-column: 2;
+          grid-row: 1 / -1;
+          justify-self: end;
+        }
+      }
+
+      &.how {
+        all: unset;
+      }
+    }
 
     &:nth-of-type(2) {
       gap: var(--spacing-2xl, 3rem);
