@@ -4,6 +4,8 @@
   import Viewtoggle from "$lib/components/molecules/Viewtoggle.svelte";
   import DatePicker from "$lib/components/molecules/DatePicker.svelte";
   import SortDropdown from "$lib/components/atoms/SortDropdown.svelte";
+  import { fly } from "svelte/transition";
+  import { flip } from "svelte/animate";
 
   let { data } = $props();
 
