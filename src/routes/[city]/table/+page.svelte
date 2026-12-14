@@ -73,6 +73,7 @@
   <section>
     {#each sortedAndFilteredPoints as point}
       <MeasurementListItem {point} />
+    {#each sortedAndFilteredPoints as point (point.id)}
     {/each}
   </section>
 </main>
