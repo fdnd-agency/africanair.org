@@ -14,46 +14,51 @@
 </script>
 
 <nav>
-  {#each tabs as tab}
-    {@const href = `/${page.params.city}/${tab.id}`}
-    {@const active = page.url.pathname === href}
-    <ul>
+  <ul>
+    {#each tabs as tab}
+      {@const href = `/${page.params.city}/${tab.id}`}
+      {@const active = page.url.pathname === href}
       <li>
         <a {href} class:active>
           {tab.label}
         </a>
       </li>
-    </ul>
-  {/each}
+    {/each}
+  </ul>
 </nav>
 
 <style>
   nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-bottom: 2px solid var(--border-color);
-    border-top: 2px solid var(--border-color);
-    background-color: var(--background-secondary);
     width: 100%;
-    max-width: 61ch;
+    max-width: 16rem;
     margin: 0 auto;
+    padding: var(--spacing-xs);
+    background-color: hsl(220 70% 6%);
+    /* border: 1px solid hsl(220 30% 45%); */
+    border-radius: var(--border-radius-m);
     ul {
-      padding: var(--spacing-2xs);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       list-style: none;
 
-      &:first-child {
-        border-right: 1px solid var(--border-color);
-      }
       li {
         text-align: center;
         a {
           display: block;
-          width: 50%;
+          width: 80%;
+          padding-block: var(--spacing-2xs);
+          text-align: center;
           margin-inline: auto;
-          color: var(--text-primary);
+          font-size: var(--font-size-m);
+          color: var(--text-light);
+          border-radius: var(--border-radius-s);
+
+          &:hover {
+            background-color: hsl(220 40% 30%);
+          }
 
           &.active {
-            border-bottom: 4px solid var(--primary);
+            background-color: var(--primary);
           }
         }
       }

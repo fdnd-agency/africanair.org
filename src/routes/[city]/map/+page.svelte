@@ -53,8 +53,8 @@
   let pointsWithLatest = $derived(
     points.map((point) => ({
       ...point,
-      latestMeasurement: latestMeasurement(point.measurements)
-    }))
+      latestMeasurement: latestMeasurement(point.measurements),
+    })),
   );
 
   function syncMarkers(ModMaplibre) {
@@ -145,6 +145,10 @@
       <h1>{data.city?.name}</h1>
       <p>Ghana, West Africa</p>
     </div>
+    <div class="view-toggle">
+      <Viewtoggle />
+    </div>
+
     <DatePicker
       {selectedYear}
       {selectedMonth}
@@ -153,11 +157,10 @@
     />
   </header>
 
-  <Viewtoggle />
   <section>
-    <HighMeasurements 
-      sampling_points={data.sampling_points} 
-      previous_sampling_points={data.previous_sampling_points} 
+    <HighMeasurements
+      sampling_points={data.sampling_points}
+      previous_sampling_points={data.previous_sampling_points}
     />
     <div bind:this={mapContainer} class="map"></div>
     <div class="desktop-styles">
@@ -192,13 +195,32 @@
     overflow: hidden;
 
     header.map-header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: center;
+      gap: var(--spacing-m);
       padding-inline: var(--spacing-m);
 
       p {
         color: var(--text-secondary);
+      }
+
+      .view-toggle {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        @media (min-width: 48rem) {
+          grid-column: 2;
+          grid-row: 1;
+        }
+      }
+
+      @media (min-width: 48rem) {
+        grid-template-columns: 1fr 16rem 1fr;
+
+        > :global(:last-child) {
+          justify-self: end;
+        }
       }
     }
 
