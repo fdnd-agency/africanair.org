@@ -71,9 +71,14 @@
     />
   </div>
   <section>
-    {#each sortedAndFilteredPoints as point}
-      <MeasurementListItem {point} />
     {#each sortedAndFilteredPoints as point (point.id)}
+      <div
+        in:fly={{ y: 15, duration: 250 }}
+        out:fly={{ y: -15, duration: 200 }}
+        animate:flip={{ duration: 250 }}
+      >
+        <MeasurementListItem {point} />
+      </div>
     {/each}
   </section>
 </main>
