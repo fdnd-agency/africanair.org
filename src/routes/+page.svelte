@@ -59,13 +59,12 @@
     </article>
   </section>
 
-  <h2>Select the city you want info from</h2>
-
-  <section>
+  <section class="city">
+    <h2>Select the city you want info from</h2>
     <ul>
       {#each cities as city}
         <li>
-          <a href="/{city.slug}/map" class="city-link">
+          <a href="/{city.slug}/map">
             <div>
               <h3>{city.name}</h3>
               <p>Africa</p>
@@ -111,11 +110,22 @@
       font-weight: 600;
     }
 
-    section:nth-of-type(2) {
+    section.city {
+      margin-block: var(--spacing-2xl);
+
+      h2 {
+        margin-block: var(--spacing-m);
+      }
+
       ul {  
         display: flex;
         flex-direction: column;
         gap: var(--spacing-xl);
+
+        @media (min-width: 789px) {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
 
         a {
           display: flex;
@@ -183,26 +193,43 @@
 
       &.how {
         all: unset;
+
+        h2 {
+          margin-block: var(--spacing-m);
+        }
       }
     }
 
     &:nth-of-type(2) {
       gap: var(--spacing-2xl, 3rem);
       margin-top: var(--spacing-2xl, 3rem);
+
       div {
         display: flex;
         gap: var(--spacing-l, 1.5rem);
+
+        @media (min-width: 1000px) {
+          flex-direction: column;
+        }
       }
 
       ul {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
         gap: var(--spacing-l, 1.5rem);
+
+        @media (min-width: 1000px) {
+          flex-direction: row;
+        }
       }
       
       ul.icons {
+        justify-content: space-between;
         background: linear-gradient(var(--primary, #0070f3), var(--primary, #0070f3)) center / 3px 100% no-repeat;
+
+        @media (min-width: 1000px) {
+          background: linear-gradient(var(--primary, #0070f3), var(--primary, #0070f3)) center / 100% 3px no-repeat;
+        }
 
         li {
           display: flex;
@@ -212,7 +239,17 @@
           width: 3rem;
           height: 3rem;
           border-radius: var(--border-radius-l, 12px);
+
+          @media (min-width: 1000px) {
+            width: 20rem;
+          }
         }
+      }
+
+      ul.texts {
+        justify-content: space-around;
+        gap: 8%;
+        text-align: center;
       }
     }
   }
