@@ -33,8 +33,7 @@
     max-width: 16rem;
     margin: 0 auto;
     padding: var(--spacing-xs);
-    background-color: hsl(220 70% 6%);
-    /* border: 1px solid hsl(220 30% 45%); */
+    background-color: var(--background-viewtoggle);
     border-radius: var(--border-radius-m);
     ul {
       display: grid;
@@ -54,7 +53,7 @@
           border-radius: var(--border-radius-s);
 
           &:hover {
-            background-color: hsl(220 40% 30%);
+            background-color: light-dark(hsl(220 40% 36%), hsl(220 45% 18%));
           }
 
           &.active {
