@@ -112,13 +112,10 @@ h1 {
   display: none;
 }
 
-
-/* Opt in to cross-document view transitions */
 @view-transition {
   navigation: auto;
 }
 
-/* airplane always in the dom and available */
 .transition-plane {
   position: fixed;
   top: 0;
@@ -129,14 +126,14 @@ h1 {
   view-transition-name: airplane;
 }
 
-/* old page */
+/* Old page */
 ::view-transition-old(root) {
   animation: none;
   mix-blend-mode: normal;
   z-index: 1;
 }
 
-/* new page */
+/* New page */
 ::view-transition-new(root) {
   animation: diagonal-wipe 1.5s cubic-bezier(0.45, 0, 0.25, 1) both;
   mix-blend-mode: normal;
@@ -145,7 +142,7 @@ h1 {
 
 ::view-transition-group(airplane) {
   z-index: 10;
-  width: min(50vw, 600px);
+  width: clamp(180px, 50vw, 600px);
   aspect-ratio: 2 / 1;
   height: auto;
   background: url('../airplane.svg') center / contain no-repeat;
@@ -158,22 +155,31 @@ h1 {
   display: none;
 }
 
-
 @keyframes diagonal-wipe {
   from {
-    clip-path: polygon(-300% 0, -130% 0, -30% 100%, -300% 100%);
+    clip-path: polygon(
+      -200vw 0,
+      calc(-20vw - 86dvh) 0,
+      -20vw 100%,
+      -200vw 100%
+    );
   }
   to {
-    clip-path: polygon(-300% 0, 130% 0, 230% 100%, -300% 100%);
+    clip-path: polygon(
+      -200vw 0,
+      120vw 0,
+      calc(120vw + 86dvh) 100%,
+      -200vw 100%
+    );
   }
 }
 
 @keyframes fly-across {
   from {
-    transform: translate(calc(-20vw - 50%), calc(110vh - 50%));
+    transform: translate(calc(-20vw - 50%), calc(110dvh - 50%));
   }
   to {
-    transform: translate(calc(120vw - 50%), calc(-10vh - 50%));
+    transform: translate(calc(120vw - 50%), calc(-10dvh - 50%));
   }
 }
 
