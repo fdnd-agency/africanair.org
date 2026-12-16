@@ -1,9 +1,9 @@
 <script>
-  import '$lib/assets/styles/stylesheet.css';
-  import favicon from '$lib/assets/icons/favicon.svg';
-  import Header from '$lib/components/organisms/Header.svelte';
+  import '$lib/assets/styles/stylesheet.css'
+  import favicon from '$lib/assets/icons/favicon.svg'
+  import Header from '$lib/components/organisms/Header.svelte'
   
-  let { children } = $props();
+  let { children } = $props()
 </script>
 
 <svelte:head>
