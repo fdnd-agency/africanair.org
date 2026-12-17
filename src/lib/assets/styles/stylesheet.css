@@ -79,6 +79,8 @@
 
   --alert-text: hsl(0 100% 78%);
   --alert-background: hsl(0 100% 10%);
+
+  scrollbar-gutter: stable;
 }
 
 body {
