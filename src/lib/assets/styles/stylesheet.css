@@ -57,6 +57,8 @@
   --background-primary: light-dark(hsl(0 0% 100%), hsl(220 70% 12%));
   --background-secondary: light-dark(hsl(0 0% 100%), hsl(215 50% 12%));
   --background-primary-inverse: light-dark(hsl(220 70% 12%), hsl(0 0% 100%));
+  --background-viewtoggle: light-dark(hsl(220 45% 28%), hsl(220 70% 8%));
+  --background-viewtoggle-hover: light-dark(hsl(220 40% 36%), hsl(220 45% 18%));
 
   --text-primary: light-dark(hsl(0 0% 5%), hsl(0 0% 95%));
   --text-secondary: light-dark(hsl(0 0% 30%), hsl(0 0% 70%));
@@ -69,17 +71,19 @@
   --status-good: hsl(160 100% 58%);
   --status-medium: hsl(50 100% 50%);
   --status-high: hsl(30 100% 50%);
-  --status-dangerous: hsl(0 100% 42%);
+  --status-hazardous: hsl(0 100% 42%);
   --status-empty: hsl(0 0% 65%);
 
   --status-good-background: light-dark(hsl(160 70% 92%), hsl(215 50% 12%));
   --status-medium-background: light-dark(hsl(50 70% 92%), hsl(215 50% 12%));
   --status-high-background: light-dark(hsl(30 70% 92%), hsl(215 50% 12%));
-  --status-dangerous-background: light-dark(hsl(0 70% 92%), hsl(215 50% 12%));
+  --status-hazardous-background: light-dark(hsl(0 70% 92%), hsl(215 50% 12%));
   --status-empty-background: light-dark(hsl(0 0% 92%), hsl(215 50% 12%));
 
   --alert-text: hsl(0 100% 78%);
   --alert-background: hsl(0 100% 10%);
+
+  scrollbar-gutter: stable;
 }
 
 body {
