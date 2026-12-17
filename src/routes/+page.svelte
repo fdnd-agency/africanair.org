@@ -11,8 +11,8 @@
 <main>
   <section>
     <article>
-      <h2>What does this site show?</h2>
-      <p>This platform helps residents, researchers, and policymakers understand air quality through reliable street-level measurements and clear insights.</p>
+      <h2>Making air pollution visible</h2>
+      <p>Air pollution in Africa is an invisible threat to millions of lives. This website presents maps of street-level nitrogen dioxide (NO₂) measurements across African cities, revealing where air pollution is highest and how it varies across neighbourhoods. It helps residents understand the air they breathe, researchers study pollution patterns, and policymakers make informed decisions for cleaner air and better public health.</p>
     </article>
 
     <article>
