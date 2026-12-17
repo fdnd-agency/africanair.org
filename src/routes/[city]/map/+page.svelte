@@ -56,6 +56,13 @@
     activeMarkers.forEach((marker) => marker.remove());
     activeMarkers = [];
   }
+  // Derived list pairing each valid point with its latest measurement
+  let pointsWithLatest = $derived(
+    points.map((point) => ({
+      ...point,
+      latestMeasurement: latestMeasurement(point.measurements),
+    })),
+  );
 
   function syncMarkers(ModMaplibre) {
     if (!map) return;
@@ -181,6 +188,10 @@
       <h1>{data.city?.name}</h1>
       <p>Ghana, West Africa</p>
     </div>
+    <div class="view-toggle">
+      <Viewtoggle />
+    </div>
+
     <DatePicker
       {selectedYear}
       {selectedMonth}
@@ -230,13 +241,32 @@
     overflow: hidden;
 
     header.map-header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: center;
+      gap: var(--spacing-m);
       padding-inline: var(--spacing-m);
 
       p {
         color: var(--text-secondary);
+      }
+
+      .view-toggle {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        @media (min-width: 48rem) {
+          grid-column: 2;
+          grid-row: 1;
+        }
+      }
+
+      @media (min-width: 48rem) {
+        grid-template-columns: 1fr 16rem 1fr;
+
+        > :global(:last-child) {
+          justify-self: end;
+        }
       }
     }
 

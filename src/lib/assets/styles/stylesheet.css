@@ -56,6 +56,8 @@
   --background-primary: light-dark(hsl(0 0% 100%), hsl(220 70% 12%));
   --background-secondary: light-dark(hsl(0 0% 100%), hsl(215 50% 12%));
   --background-primary-inverse: light-dark(hsl(220 70% 12%), hsl(0 0% 100%));
+  --background-viewtoggle: light-dark(hsl(220 45% 28%), hsl(220 70% 8%));
+  --background-viewtoggle-hover: light-dark(hsl(220 40% 36%), hsl(220 45% 18%));
 
   --text-primary: light-dark(hsl(0 0% 5%), hsl(0 0% 95%));
   --text-secondary: light-dark(hsl(0 0% 30%), hsl(0 0% 70%));
@@ -79,6 +81,8 @@
 
   --alert-text: hsl(0 100% 78%);
   --alert-background: hsl(0 100% 10%);
+
+  scrollbar-gutter: stable;
 }
 
 body {

@@ -5,7 +5,7 @@ export async function load({ params, url }) {
 
   URLParams.append(
     "fields",
-    "location,city_id.name,measurements.value,measurements.date",
+    "id,location,city_id.name,measurements.value,measurements.date",
   );
 
   let searchInput = url.searchParams.get("search");
